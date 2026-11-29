@@ -8,6 +8,11 @@
   <button>Run</button>
 </form>
 {{ result_table(table) }}
-<h2>Most-performed songs <small>(aggregate join)</small></h2>
-{{ result_table(top) }}
+<section class="section">
+  <div class="section-head">
+    <h2>Most-performed songs</h2>
+    <p>Counted across every live show.</p>
+  </div>
+  {{ result_table(top) }}
+</section>
 {% endblock %}

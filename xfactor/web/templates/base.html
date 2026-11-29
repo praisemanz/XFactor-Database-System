@@ -4,32 +4,40 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}X Factor UK Database{% endblock %}</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=maison">
 </head>
 <body>
 <header class="top">
-  <a class="brand" href="{{ url_for('reports.home') }}"><span>X</span> Factor UK DB</a>
-  <nav>
-    <a href="{{ url_for('reports.home') }}">Home</a>
-    <details class="menu">
-      <summary>Tables</summary>
-      <div class="menu-list">
-        {% for t in table_names %}<a href="{{ url_for('tables.list_rows', table=t) }}">{{ t }}</a>{% endfor %}
-      </div>
-    </details>
-    <details class="menu">
-      <summary>Views</summary>
-      <div class="menu-list">
-        <a href="{{ url_for('reports.view', name='v_series_summary') }}">v_series_summary</a>
-        <a href="{{ url_for('reports.view', name='v_performance_detail') }}">v_performance_detail</a>
-        <a href="{{ url_for('reports.view', name='v_mentor_stats') }}">v_mentor_stats</a>
-      </div>
-    </details>
-    <a href="{{ url_for('reports.procedures') }}">Procedures</a>
-    <a href="{{ url_for('reports.mentor_songs') }}">Join query</a>
-    <a class="ask" href="{{ url_for('ask.ask_page') }}">Ask ✨</a>
-    {% if not can_edit %}<a href="{{ url_for('tables.login') }}">Log in</a>{% endif %}
-  </nav>
+  <div class="top-inner">
+    <a class="brand" href="{{ url_for('reports.home') }}">X Factor UK</a>
+    <nav>
+      {% set ep = request.endpoint or '' %}
+      <a class="{{ 'active' if ep == 'reports.home' else '' }}" href="{{ url_for('reports.home') }}">Home</a>
+      <details class="menu {{ 'active' if ep.startswith('tables.') else '' }}">
+        <summary>Tables</summary>
+        <div class="menu-list">
+          {% for t in table_names %}
+          <a href="{{ url_for('tables.list_rows', table=t) }}"><span>{{ table_labels.get(t, t) }}</span><small>{{ t }}</small></a>
+          {% endfor %}
+        </div>
+      </details>
+      <details class="menu {{ 'active' if ep == 'reports.view' else '' }}">
+        <summary>Views</summary>
+        <div class="menu-list">
+          <a href="{{ url_for('reports.view', name='v_series_summary') }}">Series summary</a>
+          <a href="{{ url_for('reports.view', name='v_performance_detail') }}">Performance detail</a>
+          <a href="{{ url_for('reports.view', name='v_mentor_stats') }}">Mentor stats</a>
+        </div>
+      </details>
+      <a class="{{ 'active' if ep == 'reports.procedures' else '' }}" href="{{ url_for('reports.procedures') }}">Procedures</a>
+      <a class="{{ 'active' if ep == 'reports.mentor_songs' else '' }}" href="{{ url_for('reports.mentor_songs') }}">Join query</a>
+      <a class="ask {{ 'active' if ep == 'ask.ask_page' else '' }}" href="{{ url_for('ask.ask_page') }}">Ask</a>
+      {% if not can_edit %}<a href="{{ url_for('tables.login') }}">Log in</a>{% endif %}
+    </nav>
+  </div>
 </header>
 <main>
   {% with messages = get_flashed_messages(with_categories=true) %}
@@ -37,6 +45,8 @@
   {% endwith %}
   {% block content %}{% endblock %}
 </main>
-<footer>Data: Wikipedia, <em>The X Factor (British TV series)</em> and its series and discography articles (CC BY-SA 4.0).</footer>
+<footer>
+  <p>Wikipedia · <em>The X Factor (British TV series)</em>, series articles, and the discography · CC BY-SA 4.0</p>
+</footer>
 </body>
 </html>

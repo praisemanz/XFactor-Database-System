@@ -1,6 +1,11 @@
 {% extends "base.html" %}
 {% block content %}
-<h1>{{ 'Edit' if pk else 'New' }} {{ table }}{% if pk %} <small>#{{ pk }}</small>{% endif %}</h1>
+<div class="page-head">
+  <div>
+    <h1>{{ 'Edit row' if pk else 'New row' }}</h1>
+    <p class="meta"><a href="{{ url_for('tables.list_rows', table=table) }}">{{ table_labels.get(table, table) }}</a>{% if pk %} · #{{ pk }}{% endif %}</p>
+  </div>
+</div>
 <form class="form" method="post">
   <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
   {% for c in columns if not c.autoincrement %}

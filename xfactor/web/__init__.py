@@ -6,6 +6,25 @@ import secrets
 
 from flask import Flask, abort, request, session
 
+TABLE_LABELS = {
+    "act": "Acts",
+    "artist": "Artists",
+    "category": "Categories",
+    "episode": "Episodes",
+    "hometown": "Hometowns",
+    "live_show": "Live shows",
+    "mentorship": "Mentorships",
+    "mentorship_assistant": "Assistants",
+    "music_release": "Releases",
+    "performance": "Performances",
+    "person": "People",
+    "series": "Series",
+    "series_act": "Finalists",
+    "series_judge": "Judges",
+    "series_presenter": "Presenters",
+    "song": "Songs",
+}
+
 
 def create_app() -> Flask:
     app = Flask(__name__)
@@ -36,6 +55,7 @@ def create_app() -> Flask:
         return {
             "csrf_token": session["csrf_token"],
             "table_names": sorted(MODELS),
+            "table_labels": TABLE_LABELS,
             "can_edit": can_edit(),
         }
 

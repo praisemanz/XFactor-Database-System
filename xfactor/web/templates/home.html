@@ -2,24 +2,50 @@
 {% from "_macros.html" import result_table %}
 {% block content %}
 <section class="hero">
-  <h1>The X Factor (UK) database</h1>
-  <p>15 series, 2004–2018 · <strong>{{ "{:,}".format(total) }}</strong> rows across {{ counts|length }} tables,
-     scraped from Wikipedia and loaded through SQLAlchemy into MySQL.</p>
-  <div class="actions">
-    <a class="btn" href="{{ url_for('ask.ask_page') }}">Ask a question in plain English</a>
-    <a class="btn ghost" href="{{ url_for('tables.list_rows', table='act') }}">Browse acts</a>
+  <div class="hero-copy">
+    <p class="eyebrow">2004–2018</p>
+    <h1>Every live show from The X Factor UK.</h1>
+    <p>Fifteen series of finalists, songs, and results, from 2004 to 2018. {{ "{:,}".format(total) }} rows across {{ counts|length }} tables.</p>
+    <div class="actions">
+      <a class="btn" href="{{ url_for('tables.list_rows', table='act') }}">Browse the data</a>
+      <a class="btn ghost" href="{{ url_for('ask.ask_page') }}">Ask a question</a>
+    </div>
+  </div>
+  <div class="preview">
+    <p class="preview-kicker">Winners</p>
+    {% for row in summary.rows[:7] %}
+    <a class="preview-row" href="{{ url_for('reports.view', name='v_series_summary', series=row[0]) }}">
+      <span>
+        <strong>{{ row[4] }}</strong>
+        <small>Series {{ row[0] }}</small>
+      </span>
+      <span class="when">{{ row[1] }}</span>
+    </a>
+    {% endfor %}
   </div>
 </section>
 
-<h2>Tables</h2>
-<div class="tiles">
-  {% for name, count in counts|dictsort %}
-  <a class="tile" href="{{ url_for('tables.list_rows', table=name) }}">
-    <span class="count">{{ "{:,}".format(count) }}</span><span class="name">{{ name }}</span>
-  </a>
-  {% endfor %}
-</div>
+<section class="section">
+  <div class="section-head">
+    <h2>Tables</h2>
+    <p>Open a table to search its rows, or edit them.</p>
+  </div>
+  <div class="tiles">
+    {% for name, count in counts|dictsort %}
+    <a class="tile" href="{{ url_for('tables.list_rows', table=name) }}">
+      <span class="count">{{ "{:,}".format(count) }}</span>
+      <span class="label">{{ table_labels.get(name, name) }}</span>
+      <span class="name">{{ name }}</span>
+    </a>
+    {% endfor %}
+  </div>
+</section>
 
-<h2>Series at a glance <small>(VIEW v_series_summary)</small></h2>
-{{ result_table(summary) }}
+<section class="section">
+  <div class="section-head">
+    <h2>Series at a glance</h2>
+    <p>From the view <code>v_series_summary</code>.</p>
+  </div>
+  {{ result_table(summary) }}
+</section>
 {% endblock %}

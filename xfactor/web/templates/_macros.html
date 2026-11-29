@@ -2,7 +2,7 @@
 {% if table and table.rows %}
 <div class="scroll">
 <table>
-  <thead><tr>{% for c in table.columns %}<th>{{ c }}</th>{% endfor %}</tr></thead>
+  <thead><tr>{% for c in table.columns %}<th>{{ c|replace('_', ' ') }}</th>{% endfor %}</tr></thead>
   <tbody>
   {% for row in table.rows %}
     <tr>{% for v in row %}<td>{{ '' if v is none else v }}</td>{% endfor %}</tr>

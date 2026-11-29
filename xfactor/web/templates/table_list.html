@@ -1,9 +1,12 @@
 {% extends "base.html" %}
 {% block title %}{{ table }} · X Factor UK DB{% endblock %}
 {% block content %}
-<div class="row-between">
-  <h1>{{ table }} <small>{{ "{:,}".format(total) }} rows</small></h1>
-  {% if can_edit %}<a class="btn" href="{{ url_for('tables.create_row', table=table) }}">+ New row</a>{% endif %}
+<div class="page-head">
+  <div>
+    <h1>{{ table_labels.get(table, table) }}</h1>
+    <p class="meta">{{ table }} · {{ "{:,}".format(total) }} rows</p>
+  </div>
+  {% if can_edit %}<a class="btn" href="{{ url_for('tables.create_row', table=table) }}">New row</a>{% endif %}
 </div>
 <form class="search" method="get">
   <input name="q" value="{{ search }}" placeholder="Search text columns…">
@@ -13,10 +16,13 @@
 <div class="scroll">
 <table>
   <thead><tr>
-    {% for c in columns %}<th>{{ c.name }}{% if c.primary_key %} 🔑{% endif %}{% if c.foreign_table %} <small>→ {{ c.foreign_table }}</small>{% endif %}</th>{% endfor %}
+    {% for c in columns %}<th>{{ c.name }}{% if c.primary_key %}<span class="tag">key</span>{% endif %}{% if c.foreign_table %}<span class="tag">{{ c.foreign_table }}</span>{% endif %}</th>{% endfor %}
     {% if can_edit %}<th></th>{% endif %}
   </tr></thead>
   <tbody>
+  {% if not rows %}
+    <tr><td class="empty" colspan="{{ columns|length + (1 if can_edit else 0) }}">No matching rows.</td></tr>
+  {% endif %}
   {% for pk, values in rows %}
     <tr>
       {% for c, v in zip(columns, values) %}
@@ -37,8 +43,8 @@
 </table>
 </div>
 <nav class="pager">
-  {% if page > 1 %}<a href="?q={{ search|urlencode }}&page={{ page-1 }}">← Prev</a>{% endif %}
+  {% if page > 1 %}<a class="btn ghost" href="?q={{ search|urlencode }}&page={{ page-1 }}">Previous</a>{% endif %}
   <span>Page {{ page }} of {{ pages }}</span>
-  {% if page < pages %}<a href="?q={{ search|urlencode }}&page={{ page+1 }}">Next →</a>{% endif %}
+  {% if page < pages %}<a class="btn ghost" href="?q={{ search|urlencode }}&page={{ page+1 }}">Next</a>{% endif %}
 </nav>
 {% endblock %}
