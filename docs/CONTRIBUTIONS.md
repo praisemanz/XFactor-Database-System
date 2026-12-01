@@ -1,12 +1,13 @@
-# Team contributions
+# Team Contributions
 
-CMSC 4323 final project, requirement 8c. The table lists what the git history records
-(`git log --format='%h %an %s' --stat`). Each member should check their own row and add work that git
-doesn't show, such as the ERD, testing, slides and presenting.
+CMSC 4323 Database Systems: The X Factor (UK) Database
 
-| Member (git author) | Recorded in git | Presents |
-|---|---|---|---|
-| praisemanz | `82e233c` initial project: scraper, ORM models, views, procedures, loader, CLI, web app, tests and docs. `1d5b042` Gemini for the Ask page, data fixes, Vercel files
-| Hawa Jallow | `a227b9b` redesign of the web pages and stylesheet (9 files). `7a2d1bf` JSON API endpoints and their tests (4 files)
+| Team member | Contribution |
+|---|---|
+| **Praise Manzi** | Backend and Deployment |
+| **Hawa Jallow** | Frontend and ERD |
+| **Both** | Slides and Presentation |
 
-AI USAGE: We used Claude Code in the development process to write code and review our work.
+## AI Use Statement
+
+We used Claude Code in the development process to write code and review our work.
