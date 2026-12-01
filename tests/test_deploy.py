@@ -41,3 +41,9 @@ def test_env_example_holds_only_placeholders():
         name, _, value = line.partition("=")
         if name.endswith(("_KEY", "PASSWORD", "_PEM")) and value.strip():
             assert value.startswith(("YOUR_", "CHANGE_ME")), f"{name} in .env.example is not a placeholder"
+
+
+def test_docs_hold_no_real_cloud_password():
+    """Docs are public: the Aiven password belongs in the host's settings, never in a guide."""
+    for path in (ROOT / "docs").glob("*.md"):
+        assert "AVNS_" not in path.read_text(), f"{path.name} contains a real Aiven password"

@@ -12,7 +12,7 @@ It has a terminal app, a Flask web GUI with full CRUD, and a natural-language "A
 
 | Requirement | Where |
 |---|---|
-| 12+ table normalised model (ERD) | 16 tables. [docs/erd.drawio](docs/erd.drawio) (draw.io) and [docs/erd.md](docs/erd.md) (Mermaid) |
+| 12+ table normalised model (ERD) | 16 tables. [docs/erd.pdf](docs/erd.pdf), [docs/erd.drawio](docs/erd.drawio) (draw.io) and [docs/schema.sql](docs/schema.sql) |
 | ORM-created tables | [xfactor/models/](xfactor/models/). `Base.metadata.create_all()` in [xfactor/sql/apply.py](xfactor/sql/apply.py) |
 | CHECK constraint | `ck_series_number_range`, `ck_final_position_positive`, `ck_viewers_non_negative`, `ck_uk_peak_range`, `ck_week_number_range`, ... |
 | UNIQUE constraint | `act.name`, `uq_series_act (series_id, act_id)`, `uq_mentorship_series_category`, `uq_live_show_week`, ... |
@@ -23,10 +23,12 @@ It has a terminal app, a Flask web GUI with full CRUD, and a natural-language "A
 | VIEW access | `v_series_summary`, `v_performance_detail`, `v_mentor_stats` ([views.sql](xfactor/sql/views.sql)), reflected via the ORM |
 | STORED PROCEDURE access | `sp_series_leaderboard`, `sp_act_journey`, `sp_record_showdown_result` (with OUT param) ([procedures.sql](xfactor/sql/procedures.sql)) |
 | Terminal interface (group of 1) | `python -m xfactor.cli` |
+| API endpoints (groups of 2–3) | `/api`: [xfactor/web/routes_api.py](xfactor/web/routes_api.py) |
+| Contributions | [docs/CONTRIBUTIONS.md](docs/CONTRIBUTIONS.md) |
 | EC 7a: GUI with CRUD | `python -m xfactor.web` |
 | EC 7b: LLM natural-language queries | `/ask` page: [xfactor/nlq/](xfactor/nlq/) |
 | EC 7c: Published online | Render + Aiven: see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) |
-| EC 7d: 2,000+ rows of real data | 5,070 rows scraped from Wikipedia: [xfactor/scraper/](xfactor/scraper/) |
+| EC 7d: 2,000+ rows of real data | 5,070 rows scraped from Wikipedia: [xfactor/scraper/](xfactor/scraper/). [Screenshot](docs/evidence/7d-rows-home.png) |
 
 ## Quick start
 
@@ -37,7 +39,7 @@ cp .env.example .env              # then edit DB_* to point at your MySQL server
 python -m xfactor.loader          # creates DB, tables, views, procedures, loads data
 python -m xfactor.cli             # terminal app
 python -m xfactor.web             # GUI at http://127.0.0.1:5050
-pytest                            # 128 tests (integration tests need MySQL)
+pytest                            # 148 tests (integration tests need MySQL)
 ```
 
 The database user in `.env` needs `CREATE` rights on the `xfactor` and `xfactor_test` databases

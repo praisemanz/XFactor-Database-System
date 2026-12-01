@@ -52,16 +52,11 @@ Do this first: no two groups may use the same wiki.
 
 The diagram is generated from the code (`python -m xfactor.erd`), so it matches the database exactly.
 
-1. Go to <https://app.diagrams.net> → **Open Existing Diagram** → choose `docs/erd.drawio`
-   (or drag the file onto the page).
-2. You'll see 16 tables in a 4×4 grid with crow's-foot lines for every foreign key:
-   - **Blue row:** people and series (`person`, `series_judge`, `series`, `series_presenter`)
-   - **Green row:** categories and mentoring (`mentorship_assistant`, `mentorship`, `category`, `episode`)
-   - **Yellow row:** contestants (`hometown`, `series_act`, `act`, `music_release`)
-   - **Red row:** music and performances (`artist`, `song`, `performance`, `live_show`)
-3. Some connector lines may cross. Drag any table to tidy it; the lines follow.
-4. **File → Export as → PNG** (zoom 200%, border 20) → save as `docs/erd.png` for the slides.
-5. **File → Save** to keep your layout changes in `erd.drawio`.
+It is also exported to `docs/erd.png` and `docs/erd.pdf`. To edit it, open `docs/erd.drawio` at
+<https://app.diagrams.net>.
+
+To get the same model in **Visual Paradigm**: **Tools → DB → Reverse DDL**, choose `docs/schema.sql`,
+set the database to MySQL, and drag the 16 tables onto a new ERD.
 
 **Normalisation talking points** (for the slides):
 - **1NF:** no repeating groups. A judge panel is rows in `series_judge`, not a "judges" text column. Songs in a multi-song week are separate `performance` rows.
@@ -137,6 +132,6 @@ Rehearse with a timer. If it runs over 7 minutes, cut the GUI segment to one edi
   `git archive -o xfactor.zip HEAD`
 - **Slides:** export the deck to PDF or PPTX.
 - **Extra credit:** the deployed URL (7c) and the screenshot from step 6 (7d).
-- **Contributions:** as a group of one, add a slide or line describing your role. Check your course's
+- **Contributions:** complete `docs/CONTRIBUTIONS.md` (required for groups of 2–3). Check your course's
   policy on AI tools. If it asks for disclosure, state that you used an AI coding assistant and describe what
   you reviewed, changed and tested yourself. Make sure you can explain every part of the code in the Q&A.

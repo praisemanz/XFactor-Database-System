@@ -15,6 +15,10 @@ from sqlalchemy.orm import Session, sessionmaker
 load_dotenv()
 
 
+class DatabaseConfigError(RuntimeError):
+    """The database settings are wrong in a way we can explain."""
+
+
 def database_url(include_db: bool = True) -> URL:
     return URL.create(
         "mysql+pymysql",
@@ -36,9 +40,17 @@ def connect_args() -> dict[str, Any]:
     """
     pem = os.getenv("DB_SSL_CA_PEM")
     if pem:
-        return {"ssl": ssl.create_default_context(cadata=pem.replace("\\n", "\n"))}
+        try:
+            return {"ssl": ssl.create_default_context(cadata=pem.replace("\\n", "\n"))}
+        except ssl.SSLError as exc:
+            raise DatabaseConfigError(
+                "DB_SSL_CA_PEM is not a certificate. Paste all of it, BEGIN and END lines included.") from exc
     ca = os.getenv("DB_SSL_CA")
     if ca:
+        if not os.path.isfile(ca):
+            raise DatabaseConfigError(
+                f"DB_SSL_CA points at {ca}, but that file does not exist. On Render, add a Secret File "
+                "named like the last part of that path, or set DB_SSL_CA_PEM instead.")
         return {"ssl_ca": ca}
     if os.getenv("DB_SSL"):
         return {"ssl_verify_cert": True}

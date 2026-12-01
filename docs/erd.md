@@ -2,6 +2,8 @@
 
 Generated from the SQLAlchemy models by `python -m xfactor.erd`. Open `erd.drawio` in [draw.io](https://app.diagrams.net) for the editable version.
 
+![ERD](erd.png)
+
 ```mermaid
 erDiagram
     act {

@@ -5,7 +5,10 @@ import os
 import secrets
 from pathlib import Path
 
-from flask import Flask, abort, request, session
+from flask import Flask, abort, jsonify, render_template, request, session
+from sqlalchemy.exc import InterfaceError, OperationalError
+
+from xfactor.db import DatabaseConfigError
 
 PUBLIC_STATIC = Path(__file__).resolve().parents[2] / "public" / "static"
 
@@ -54,6 +57,16 @@ def create_app() -> Flask:
             token = session.get("csrf_token")
             if not token or token != request.form.get("csrf_token"):
                 abort(400, "Invalid or missing CSRF token. Reload the page and try again.")
+
+    @app.errorhandler(DatabaseConfigError)
+    @app.errorhandler(OperationalError)
+    @app.errorhandler(InterfaceError)
+    def database_unavailable(exc: Exception):
+        app.logger.error("Database unavailable: %s", exc, exc_info=exc)  # details stay in the log
+        message = "The database can't be reached right now. The site's log has the reason."
+        if request.path.startswith("/api"):
+            return jsonify({"error": message}), 503
+        return render_template("message.html", message=message), 503
 
     @app.context_processor
     def inject_globals() -> dict:

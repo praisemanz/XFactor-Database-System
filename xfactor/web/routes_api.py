@@ -38,7 +38,7 @@ def list_rows(table: str):
     if table not in MODELS:
         abort(404)
     search = request.args.get("q", "").strip()
-    page = max(int(request.args.get("page", 1) or 1), 1)
+    page = max(request.args.get("page", 1, type=int), 1)
     with session_scope() as db:
         repo = TableRepository(db, table)
         rows, total = repo.list(search=search, page=page, per_page=50)
