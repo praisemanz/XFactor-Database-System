@@ -75,7 +75,8 @@ The free tier has usage limits. Each question makes two requests, so don't use u
 
 ## 5. Deploy online (EC 7c)
 
-Follow [DEPLOYMENT.md](DEPLOYMENT.md) (Aiven MySQL + Render). Write the URL down for submission.
+Done: MySQL is on Aiven and the app is on <https://xfactor-uk-db.onrender.com> (Render) and
+<https://x-factor-database-system.vercel.app> (Vercel). Submit either URL.
 
 ## 6. Evidence for 2,000+ rows (EC 7d)
 

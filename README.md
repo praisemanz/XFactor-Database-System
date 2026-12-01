@@ -27,7 +27,7 @@ It has a terminal app, a Flask web GUI with full CRUD, and a natural-language "A
 | Contributions | [docs/CONTRIBUTIONS.md](docs/CONTRIBUTIONS.md) |
 | EC 7a: GUI with CRUD | `python -m xfactor.web` |
 | EC 7b: LLM natural-language queries | `/ask` page: [xfactor/nlq/](xfactor/nlq/) |
-| EC 7c: Published online | Render + Aiven: see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) |
+| EC 7c: Published online | [Render](https://xfactor-uk-db.onrender.com) and [Vercel](https://x-factor-database-system.vercel.app), with MySQL on Aiven |
 | EC 7d: 2,000+ rows of real data | 5,070 rows scraped from Wikipedia: [xfactor/scraper/](xfactor/scraper/). [Screenshot](docs/evidence/7d-rows-home.png) |
 
 ## Quick start

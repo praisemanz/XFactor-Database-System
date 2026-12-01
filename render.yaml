@@ -1,5 +1,5 @@
 # Render Blueprint: https://render.com/docs/blueprint-spec
-# Creates the web service. The MySQL database is hosted separately (see docs/DEPLOYMENT.md).
+# Creates the web service. The MySQL database is hosted separately (Aiven).
 services:
   - type: web
     name: xfactor-uk-db
