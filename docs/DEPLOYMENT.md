@@ -58,7 +58,7 @@ Total time: about 30 minutes. You need a GitHub account with this project pushed
    python -m xfactor.loader
    ```
 
-   You should see the table counts (`TOTAL: 5075`).
+   You should see the table counts (`TOTAL: 5070`).
 
 3. Create the read-only user for the Ask page. Run this from the same shell (it reuses the variables you just loaded):
 
@@ -92,7 +92,7 @@ Total time: about 30 minutes. You need a GitHub account with this project pushed
    | `DB_PASSWORD` | Aiven password |
    | `DB_READONLY_USER` | `xfactor_ro` |
    | `DB_READONLY_PASSWORD` | the read-only password from Part 2 |
-   | `ANTHROPIC_API_KEY` | your key (see SUBMISSION_GUIDE step 4) |
+   | `GEMINI_API_KEY` | your key (see SUBMISSION_GUIDE step 4) |
    | `EDIT_PASSWORD` | a password **you** choose. The public can browse, but only someone with this can edit |
 
 4. Click **Apply**. Then open the new service → **Environment** → **Secret Files** → **Add Secret File**:
@@ -103,14 +103,35 @@ Total time: about 30 minutes. You need a GitHub account with this project pushed
 5. Watch **Logs** until you see `Booting worker`. Your URL appears at the top of the page, like
    `https://xfactor-uk-db.onrender.com`.
 
+## Part 3 (alternative): deploy the web app on Vercel
+
+Do Parts 1 and 2 first: Vercel can't reach a database on your Mac (`127.0.0.1`).
+
+1. Push the code, including `app.py`, `vercel.json` and `public/`, to GitHub `main`.
+2. In the Vercel project, open **Settings → Environment Variables** and add these for **Production** (and Preview):
+
+   | Key | Value |
+   |---|---|
+   | `DB_HOST`, `DB_PORT` | from Aiven |
+   | `DB_NAME` | `xfactor` |
+   | `DB_USER`, `DB_PASSWORD` | `avnadmin` and its password |
+   | `DB_READONLY_USER`, `DB_READONLY_PASSWORD` | `xfactor_ro` and its password |
+   | `DB_SSL_CA_PEM` | the full text of `aiven-ca.pem`, including the BEGIN and END lines |
+   | `GEMINI_API_KEY` | your Gemini key |
+   | `FLASK_SECRET_KEY` | output of `openssl rand -hex 32` |
+   | `EDIT_PASSWORD` | a password you choose. **Required: without it anyone can edit or delete your data** |
+
+   Don't set `DB_SSL_CA`: that is a file path, and Vercel has no secret files.
+3. **Deployments → latest → Redeploy.** Variables only apply to new deployments.
+
 ### Check it works
 
-- The home page shows 16 tables and `5,075` rows.
+- The home page shows 16 tables and `5,070` rows.
 - **Procedures → sp_series_leaderboard** returns a table.
 - **Ask ✨** answers "Which mentor has won the most series?"
 - **Log in** with `EDIT_PASSWORD`, then create and delete a row in `hometown`.
 
-> **Free-tier behaviour:** Render puts free services to sleep after 15 minutes without traffic. The first
+> **Free-tier behaviour (Render):** Render puts free services to sleep after 15 minutes without traffic. The first
 > visit afterwards takes about 30–60 seconds. **Open the site a couple of minutes before you present.**
 > Aiven's free MySQL powers off after a long idle period. If the site shows a database error, open the
 > Aiven console and click **Power on**.
@@ -122,5 +143,5 @@ Total time: about 30 minutes. You need a GitHub account with this project pushed
 | `Can't connect to MySQL server` during the load | Check host and port in `.env.aiven`, and that the Aiven service is *Running* |
 | `SSL: CERTIFICATE_VERIFY_FAILED` | `DB_SSL_CA` must point at the downloaded `aiven-ca.pem` (on Render: the secret file `/etc/secrets/ca.pem`) |
 | `Access denied ... to database 'xfactor_test'` when running `pytest` against Aiven | Expected: run tests against your local database only |
-| Ask page says "Set ANTHROPIC_API_KEY" | Add the key under Render → Environment, then redeploy |
+| Ask page says "Set GEMINI_API_KEY" | Add the key under Render → Environment, then redeploy |
 | Edits redirect to the login page | Expected when `EDIT_PASSWORD` is set: log in first |

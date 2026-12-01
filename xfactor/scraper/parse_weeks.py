@@ -79,7 +79,7 @@ def _rows(frame: pd.DataFrame, show: LiveShowRecord, night: int) -> list[Perform
         seen_songs: set[str] = set()
         for seg in segments:
             title, paren_artist = split_song(row[seg.song])
-            if not title or title in seen_songs or title.lower() in ("n/a", "none"):
+            if not title or title in seen_songs or title.lower() == "none" or title.lower().startswith("n/a"):
                 continue
             seen_songs.add(title)
             artist = clean(row[seg.artist]) if seg.artist else None

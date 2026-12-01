@@ -9,7 +9,7 @@ your browser or you in person, in the order to do them.
 | 1 | Reserve the topic | Step 2 of the PDF (required) | 2 min |
 | 2 | Push to GitHub | +3% and Render deploy | 10 min |
 | 3 | Check the ERD in draw.io and export a PNG | Step 3 (required) and slides | 10 min |
-| 4 | Get an Anthropic API key | EC 7b | 5 min |
+| 4 | Get a Gemini API key | EC 7b | 5 min |
 | 5 | Deploy online | EC 7c | 30 min |
 | 6 | Capture evidence of 2,000+ rows | EC 7d | 5 min |
 | 7 | Finish the slides and rehearse | Steps 8b and 9 (required) | 1–2 h |
@@ -69,13 +69,14 @@ The diagram is generated from the code (`python -m xfactor.erd`), so it matches 
 - **3NF:** names live in exactly one place. `act`, `person`, `artist`, `hometown` and `category` are looked up by id, so "Simon Cowell" is stored once even though he mentored in 12 series.
 - `series_act` resolves the many-to-many between acts and series and carries per-run facts (age, hometown, final position).
 
-## 4. Anthropic API key (for the Ask page)
+## 4. Gemini API key (for the Ask page)
 
-1. Go to <https://console.anthropic.com> and sign in.
-2. **Settings → Billing**: add a small credit (US$5 is plenty: each question costs about one cent).
-3. **Settings → API keys → Create key**. Name it `xfactor`, then copy the key (it starts with `sk-ant-`).
-4. Paste it into `.env`: `ANTHROPIC_API_KEY=sk-ant-...`. Never commit it.
-5. Restart the GUI (`python -m xfactor.web`) and open <http://127.0.0.1:5050/ask>. Try the example chips.
+1. Go to <https://aistudio.google.com/apikey> and sign in with a Google account.
+2. Click **Create API key** and copy it. The default model (`gemini-3.5-flash-lite`) has a free tier.
+3. Add it to `.env`: `GEMINI_API_KEY=...`. Never commit it.
+4. Restart the GUI (`python -m xfactor.web`) and open <http://127.0.0.1:5050/ask>. Try the example questions.
+
+The free tier has usage limits. Each question makes two requests, so don't use up the quota just before presenting.
 
 ## 5. Deploy online (EC 7c)
 
@@ -84,7 +85,7 @@ Follow [DEPLOYMENT.md](DEPLOYMENT.md) (Aiven MySQL + Render). Write the URL down
 ## 6. Evidence for 2,000+ rows (EC 7d)
 
 Take either or both screenshots:
-- The GUI home page: it shows **"5,075 rows across 16 tables"** and a tile per table.
+- The GUI home page: it shows **"5,070 rows across 16 tables"** and a tile per table.
 - MySQL Workbench, running:
 
   ```sql
@@ -107,7 +108,7 @@ script**, which covers every required item from step 9c:
 
 | Time | Show | Say |
 |---|---|---|
-| 0:00 | Title slide | Topic, data source, 16 tables / 5,075 rows |
+| 0:00 | Title slide | Topic, data source, 16 tables / 5,070 rows |
 | 0:30 | ERD slide | Main entities; how `series_act` and `mentorship` normalise the data |
 | 1:15 | Terminal: `python -m xfactor.cli`, option **5** | **CONSTRAINT**: CHECK rejects series 150; UNIQUE rejects a second "Little Mix" |
 | 1:45 | Option **6** | **INDEX**: `SHOW INDEX`, then `EXPLAIN` shows `key = ix_song_title` |

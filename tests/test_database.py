@@ -50,7 +50,7 @@ def test_check_constraint_rejects_negative_viewers(session):
 def test_secondary_indexes_exist(session):
     names = {row.Key_name for row in session.execute(text("SHOW INDEX FROM performance"))}
     assert {"ix_performance_song", "ix_performance_entry"} <= names
-    plan = session.execute(text("EXPLAIN SELECT * FROM song WHERE title = 'Hallelujah'")).mappings().one()
+    plan = session.execute(text("EXPLAIN FORMAT=TRADITIONAL SELECT * FROM song WHERE title = 'Hallelujah'")).mappings().one()
     assert plan["key"] == "ix_song_title"
 
 
@@ -120,3 +120,17 @@ def test_composite_primary_key_crud(session):
     repo.create({"series_id": "1", "person_id": str(person.person_id), "is_guest": "on"})
     assert repo.get((1, person.person_id)).is_guest is True
     assert repo.delete((1, person.person_id))
+
+
+def test_no_placeholder_songs(session):
+    assert session.scalar(select(func.count()).select_from(m.Song).where(m.Song.title.like("N/A%"))) == 0
+
+
+def test_most_performed_songs_counts_each_title_once(session):
+    table = reports.most_performed_songs(session, limit=500)
+    titles = [row[0] for row in table.rows]
+    assert len(titles) == len({t.lower() for t in titles})
+    top = dict((row[0], row[2]) for row in table.rows)
+    expected = session.scalar(select(func.count()).select_from(m.Performance).join(m.Song)
+                              .where(m.Song.title == "I Have Nothing"))
+    assert top["I Have Nothing"] == expected

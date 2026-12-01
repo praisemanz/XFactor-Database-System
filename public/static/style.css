@@ -90,6 +90,7 @@ nav .ask {
   letter-spacing: 0.08em;
   font-weight: 600;
 }
+nav > a.ask.active { color: #fff; }
 nav .ask:hover { color: #fff; background: #8f5842; opacity: 1; }
 .menu { position: relative; }
 .menu summary { list-style: none; }

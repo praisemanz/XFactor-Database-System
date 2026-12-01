@@ -1,9 +1,10 @@
-"""'Ask the database' page: natural-language questions answered from the database via Claude."""
+"""'Ask the database' page: natural-language questions answered from the database via Gemini."""
 from __future__ import annotations
 
-import os
-
 from flask import Blueprint, render_template, request
+
+from xfactor.nlq import gemini_client
+from xfactor.nlq.service import LlmError, ask
 
 bp = Blueprint("ask", __name__)
 
@@ -19,21 +20,12 @@ EXAMPLES = (
 @bp.route("/ask", methods=["GET", "POST"])
 def ask_page():
     answer, error = None, None
-    configured = bool(os.getenv("ANTHROPIC_API_KEY") or os.getenv("ANTHROPIC_AUTH_TOKEN"))
+    configured = gemini_client.is_configured()
     question = request.form.get("question", "") if request.method == "POST" else request.args.get("q", "")
     if request.method == "POST" and configured:
-        import anthropic
-
-        from xfactor.nlq.service import ClaudeClient, ask
         try:
-            answer = ask(question, ClaudeClient())
-        except anthropic.RateLimitError:
-            error = "The language model is rate-limited right now. Try again in a minute."
-        except anthropic.APIStatusError as exc:
-            error = f"Language model error ({exc.status_code})."
-        except anthropic.APIConnectionError:
-            error = "Could not reach the language model API."
-        except RuntimeError as exc:
+            answer = ask(question, gemini_client.GeminiClient())
+        except LlmError as exc:
             error = str(exc)
     return render_template("ask.html", answer=answer, error=error, question=question,
                            examples=EXAMPLES, configured=configured)

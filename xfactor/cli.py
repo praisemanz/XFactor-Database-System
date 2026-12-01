@@ -97,8 +97,8 @@ def demo_index() -> None:
             rows = s.execute(text(f"SHOW INDEX FROM {table}")).mappings().all()
             for r in rows:
                 print(f"  {table}.{r['Key_name']} ({r['Column_name']})")
-        print("\nEXPLAIN SELECT * FROM song WHERE title = :title")
-        plan = s.execute(text("EXPLAIN SELECT * FROM song WHERE title = :t"), {"t": title})
+        print("\nEXPLAIN FORMAT=TRADITIONAL SELECT * FROM song WHERE title = :title")
+        plan = s.execute(text("EXPLAIN FORMAT=TRADITIONAL SELECT * FROM song WHERE title = :t"), {"t": title})
         show(reports._table(plan))
 
 

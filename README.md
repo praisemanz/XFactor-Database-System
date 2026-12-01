@@ -2,11 +2,11 @@
 
 CMSC 4323 Database Systems final project. A normalised MySQL database of **The X Factor (UK)**
 (15 series, 2004–2018), scraped from Wikipedia and accessed through the **SQLAlchemy ORM**.
-It has a terminal app, a Flask web GUI with full CRUD, and a natural-language "Ask" page powered by Claude.
+It has a terminal app, a Flask web GUI with full CRUD, and a natural-language "Ask" page powered by Google Gemini.
 
 - **Source wiki:** [The X Factor (British TV series)](https://en.wikipedia.org/wiki/The_X_Factor_(British_TV_series)),
   its 15 series articles and the discography article.
-- **Size:** 16 tables, **5,075 rows** (1,494 performances, 1,028 songs, 810 releases, 446 episodes, ...).
+- **Size:** 16 tables, **5,070 rows** (1,490 performances, 1,027 songs, 810 releases, 446 episodes, ...).
 
 ## Requirement checklist
 
@@ -26,7 +26,7 @@ It has a terminal app, a Flask web GUI with full CRUD, and a natural-language "A
 | EC 7a: GUI with CRUD | `python -m xfactor.web` |
 | EC 7b: LLM natural-language queries | `/ask` page: [xfactor/nlq/](xfactor/nlq/) |
 | EC 7c: Published online | Render + Aiven: see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) |
-| EC 7d: 2,000+ rows of real data | 5,075 rows scraped from Wikipedia: [xfactor/scraper/](xfactor/scraper/) |
+| EC 7d: 2,000+ rows of real data | 5,070 rows scraped from Wikipedia: [xfactor/scraper/](xfactor/scraper/) |
 
 ## Quick start
 
@@ -37,7 +37,7 @@ cp .env.example .env              # then edit DB_* to point at your MySQL server
 python -m xfactor.loader          # creates DB, tables, views, procedures, loads data
 python -m xfactor.cli             # terminal app
 python -m xfactor.web             # GUI at http://127.0.0.1:5050
-pytest                            # 96 tests (integration tests need MySQL)
+pytest                            # 128 tests (integration tests need MySQL)
 ```
 
 The database user in `.env` needs `CREATE` rights on the `xfactor` and `xfactor_test` databases
@@ -70,17 +70,17 @@ Wikipedia HTML ──► scraper/ (parse → frozen dataclass records) ──►
 | `xfactor/models/` | SQLAlchemy models: competition (series, people, mentors), acts, shows (performances, songs, episodes, releases) |
 | `xfactor/sql/` | Views and stored procedures, and the script that applies them |
 | `xfactor/repository/` | All database access used by the interfaces |
-| `xfactor/nlq/` | Question → SQL (Claude) → SQL guard → read-only execution → answer from rows |
+| `xfactor/nlq/` | Question → SQL (Gemini) → SQL guard → read-only execution → answer from rows |
 | `xfactor/web/` | Flask GUI: generic CRUD for every table, views, procedures, join report, Ask page |
 
 ### How the "Ask" page stays grounded and safe
 
-1. Claude (`claude-opus-5-5`) receives the schema (generated from the ORM) and returns a single `SELECT` as structured JSON.
+1. Gemini (`gemini-3.5-flash-lite`) receives the schema (generated from the ORM) and returns a single `SELECT` as structured JSON.
 2. [sql_guard.py](xfactor/nlq/sql_guard.py) rejects anything but one read-only SELECT (no DML/DDL, `INTO OUTFILE`, `SLEEP`, system schemas, comments, stacked statements) and adds `LIMIT 200` plus a 5-second execution cap.
 3. The query runs as a **SELECT-only MySQL user** inside `START TRANSACTION READ ONLY`, then rolls back.
-4. Claude writes the answer **only from the returned rows**. The generated SQL and raw results are shown so the answer can be checked.
+4. Gemini writes the answer **only from the returned rows**. The generated SQL and raw results are shown so the answer can be checked.
 
-Server-side refusal fallback (`fallbacks: "default"`) is enabled on both Claude calls.
+Set `GEMINI_MODEL` to use a different Gemini model.
 
 ## Data notes and limitations
 

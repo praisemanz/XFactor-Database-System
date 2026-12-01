@@ -1,10 +1,10 @@
 {% extends "base.html" %}
 {% block content %}
 <h1>Ask the database</h1>
-<p class="muted">Claude turns your question into SQL, the query runs read-only against this database,
+<p class="muted">Gemini turns your question into SQL, the query runs read-only against this database,
    and the answer is written only from the rows that come back.</p>
 {% if not configured %}
-  <div class="flash error">Set <code>ANTHROPIC_API_KEY</code> in <code>.env</code> and restart the app to enable this page.</div>
+  <div class="flash error">Set <code>GEMINI_API_KEY</code> in <code>.env</code> and restart the app to enable this page.</div>
 {% endif %}
 <form class="ask-form" method="post">
   <input type="hidden" name="csrf_token" value="{{ csrf_token }}">

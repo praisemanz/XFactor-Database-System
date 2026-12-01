@@ -5,7 +5,6 @@ final answer is written only from the rows the database returned.
 """
 from __future__ import annotations
 
-import json
 import os
 from dataclasses import dataclass
 from functools import lru_cache
@@ -15,10 +14,8 @@ import pymysql
 from sqlalchemy import URL, Engine
 
 from xfactor.db import database_url, make_engine
-from xfactor.nlq.schema_prompt import schema_description
 from xfactor.nlq.sql_guard import UnsafeSqlError, validate_select
 
-MODEL = "claude-opus-5-5"
 ROWS_FOR_ANSWER = 60
 
 SQL_SYSTEM = (
@@ -44,8 +41,12 @@ SQL_SCHEMA = {
 }
 
 
+class LlmError(RuntimeError):
+    """The language model could not answer. The message is safe to show to visitors."""
+
+
 class LlmClient(Protocol):
-    """The two model calls the service needs. Implemented by ClaudeClient; stubbed in tests."""
+    """The two model calls the service needs. Implemented by GeminiClient; stubbed in tests."""
 
     def write_sql(self, question: str) -> dict[str, str]: ...
     def write_answer(self, question: str, sql: str, columns: list[str], rows: list[list[Any]]) -> str: ...
@@ -60,42 +61,6 @@ class Answer:
     columns: tuple[str, ...] = ()
     rows: tuple[tuple[Any, ...], ...] = ()
     error: str | None = None
-
-
-class ClaudeClient:
-    """LlmClient backed by the Anthropic API (reads ANTHROPIC_API_KEY from the environment)."""
-
-    def __init__(self) -> None:
-        import anthropic
-        self._anthropic = anthropic
-        self.client = anthropic.Anthropic()
-
-    def _create(self, system: str, content: str, effort: str, **extra: Any) -> Any:
-        response = self.client.beta.messages.create(
-            model=MODEL,
-            max_tokens=16000,
-            system=[{"type": "text", "text": system, "cache_control": {"type": "ephemeral"}}],
-            messages=[{"role": "user", "content": content}],
-            output_config={"effort": effort, **extra},
-            # Server-side refusal fallback: if a safety classifier declines, the API
-            # re-runs the request on a fallback model inside the same call.
-            betas=["server-side-fallback-2026-07-01"],
-            fallbacks="default",
-        )
-        if response.stop_reason == "refusal":
-            raise RuntimeError("The model declined to answer this question.")
-        return "".join(block.text for block in response.content if block.type == "text")
-
-    def write_sql(self, question: str) -> dict[str, str]:
-        raw = self._create(SQL_SYSTEM + schema_description(), question, "medium",
-                           format={"type": "json_schema", "schema": SQL_SCHEMA})
-        return json.loads(raw)
-
-    def write_answer(self, question: str, sql: str, columns: list[str], rows: list[list[Any]]) -> str:
-        payload = json.dumps({"columns": columns, "rows": rows[:ROWS_FOR_ANSWER],
-                              "total_rows": len(rows)}, default=str)
-        content = f"Question: {question}\n\nSQL that was run:\n{sql}\n\nResults (JSON):\n{payload}"
-        return self._create(ANSWER_SYSTEM, content, "low").strip()
 
 
 def readonly_url() -> URL:

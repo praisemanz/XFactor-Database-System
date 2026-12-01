@@ -3,8 +3,11 @@ from __future__ import annotations
 
 import os
 import secrets
+from pathlib import Path
 
 from flask import Flask, abort, request, session
+
+PUBLIC_STATIC = Path(__file__).resolve().parents[2] / "public" / "static"
 
 TABLE_LABELS = {
     "act": "Acts",
@@ -27,7 +30,8 @@ TABLE_LABELS = {
 
 
 def create_app() -> Flask:
-    app = Flask(__name__)
+    # public/ is served by the CDN on Vercel; locally Flask serves the same files.
+    app = Flask(__name__, static_folder=str(PUBLIC_STATIC), static_url_path="/static")
     app.config["SECRET_KEY"] = os.getenv("FLASK_SECRET_KEY") or secrets.token_hex(16)
     app.config["EDIT_PASSWORD"] = os.getenv("EDIT_PASSWORD")  # set when deployed publicly
 

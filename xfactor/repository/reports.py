@@ -56,14 +56,19 @@ def songs_by_mentor(session: Session, mentor: str, limit: int = 50) -> ResultTab
 
 
 def most_performed_songs(session: Session, limit: int = 15) -> ResultTable:
-    """Aggregate join: songs sung most often across all series."""
+    """Aggregate join: song titles sung most often across all series.
+
+    Grouped by title because the source names an artist for only some performances, so one
+    song can have several `song` rows. Different songs sharing a title are counted together.
+    """
     stmt = (
-        select(m.Song.title.label("song"), m.Artist.name.label("artist"),
+        select(func.min(m.Song.title).label("song"),
+               func.group_concat(m.Artist.name.distinct()).label("artist"),
                func.count(m.Performance.performance_id).label("times_performed"))
         .join(m.Performance, m.Performance.song_id == m.Song.song_id)
         .outerjoin(m.Artist, m.Artist.artist_id == m.Song.artist_id)
-        .group_by(m.Song.song_id, m.Song.title, m.Artist.name)
-        .order_by(func.count(m.Performance.performance_id).desc(), m.Song.title)
+        .group_by(m.Song.title)
+        .order_by(func.count(m.Performance.performance_id).desc(), func.min(m.Song.title))
         .limit(limit)
     )
     return _table(session.execute(stmt))

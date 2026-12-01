@@ -26,7 +26,7 @@ services:
         sync: false
       - key: DB_SSL_CA
         value: /etc/secrets/ca.pem
-      - key: ANTHROPIC_API_KEY
+      - key: GEMINI_API_KEY
         sync: false
       - key: EDIT_PASSWORD
         sync: false

@@ -54,3 +54,10 @@ def test_multi_song_week_yields_one_row_per_song_with_duet_partner():
 def test_segments_pick_song_column_after_order():
     segs = _segments(["Act", "Category (mentor)", "Order", "Year", "Song", "Result"])
     assert len(segs) == 1 and segs[0].song == "Song"
+
+
+def test_not_applicable_cells_are_not_songs():
+    html = WEEK_HTML.replace('"Don\'t Let the Sun Go Down on Me"', "N/A (Already Eliminated)")
+    _, perfs = parse_weeks(BeautifulSoup(html, "lxml"), series=6, year=2009)
+    assert not [p for p in perfs if p.song_title.lower().startswith("n/a")]
+    assert "Dance with My Father" in [p.song_title for p in perfs]

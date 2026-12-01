@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import os
+import ssl
 from collections.abc import Iterator
 from contextlib import contextmanager
 from functools import lru_cache
@@ -29,9 +30,13 @@ def database_url(include_db: bool = True) -> URL:
 def connect_args() -> dict[str, Any]:
     """TLS options for hosted MySQL.
 
+    DB_SSL_CA_PEM=<certificate text> -> same, for hosts with no secret files (e.g. Vercel)
     DB_SSL_CA=/path/to/ca.pem  -> verify the server against that CA (e.g. Aiven's ca.pem)
     DB_SSL=1                    -> TLS verified against the system CA store
     """
+    pem = os.getenv("DB_SSL_CA_PEM")
+    if pem:
+        return {"ssl": ssl.create_default_context(cadata=pem.replace("\\n", "\n"))}
     ca = os.getenv("DB_SSL_CA")
     if ca:
         return {"ssl_ca": ca}
