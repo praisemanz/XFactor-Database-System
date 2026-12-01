@@ -81,6 +81,45 @@ def test_edit_password_gates_writes(loaded_db):
     assert client.get("/tables/act/new").status_code == 200
 
 
+def test_api_lists_tables_and_one_row(client):
+    index = client.get("/api").get_json()
+    assert any(item["table"] == "hometown" and item["rows"] >= 1 for item in index["tables"])
+    listing = client.get("/api/tables/hometown?q=London").get_json()
+    london = next(row for row in listing["rows"] if row["name"] == "London")
+    one = client.get(f"/api/tables/hometown/{london['hometown_id']}")
+    assert one.status_code == 200
+    assert one.get_json()["name"] == "London"
+
+
+def test_api_crud_round_trip(client):
+    created = client.post("/api/tables/hometown", json={"name": "Api Town"})
+    assert created.status_code == 201
+    pk = created.get_json()["hometown_id"]
+    updated = client.put(f"/api/tables/hometown/{pk}", json={"name": "Api Borough"})
+    assert updated.get_json()["name"] == "Api Borough"
+    deleted = client.delete(f"/api/tables/hometown/{pk}")
+    assert deleted.get_json()["deleted"] is True
+    assert client.get(f"/api/tables/hometown/{pk}").status_code == 404
+
+
+def test_api_rejects_a_check_violation(client):
+    response = client.post("/api/tables/series", json={"series_number": 150})
+    assert response.status_code == 400
+    assert "CHECK constraint" in response.get_json()["error"]
+
+
+def test_api_unknown_table_404(client):
+    assert client.get("/api/tables/not_a_table").status_code == 404
+
+
+def test_api_write_requires_editor_when_password_is_set(loaded_db):
+    app = create_app()
+    app.config.update(TESTING=True, EDIT_PASSWORD="s3cret")
+    client = app.test_client()
+    assert client.post("/api/tables/hometown", json={"name": "Locked"}).status_code == 403
+    assert client.get("/api/tables/hometown").status_code == 200
+
+
 def test_login_redirect_rejects_external_urls(loaded_db):
     app = create_app()
     app.config.update(TESTING=True, EDIT_PASSWORD="pw")

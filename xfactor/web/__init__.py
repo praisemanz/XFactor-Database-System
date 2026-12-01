@@ -31,6 +31,7 @@ def create_app() -> Flask:
     app.config["SECRET_KEY"] = os.getenv("FLASK_SECRET_KEY") or secrets.token_hex(16)
     app.config["EDIT_PASSWORD"] = os.getenv("EDIT_PASSWORD")  # set when deployed publicly
 
+    from xfactor.web.routes_api import bp as api_bp
     from xfactor.web.routes_ask import bp as ask_bp
     from xfactor.web.routes_reports import bp as reports_bp
     from xfactor.web.routes_tables import bp as tables_bp
@@ -38,10 +39,13 @@ def create_app() -> Flask:
     app.register_blueprint(reports_bp)
     app.register_blueprint(tables_bp)
     app.register_blueprint(ask_bp)
+    app.register_blueprint(api_bp)
     app.jinja_env.globals["zip"] = zip
 
     @app.before_request
     def csrf_protect() -> None:
+        if request.path.startswith("/api"):
+            return
         if request.method == "POST":
             token = session.get("csrf_token")
             if not token or token != request.form.get("csrf_token"):

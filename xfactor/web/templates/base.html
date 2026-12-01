@@ -34,6 +34,7 @@
       </details>
       <a class="{{ 'active' if ep == 'reports.procedures' else '' }}" href="{{ url_for('reports.procedures') }}">Procedures</a>
       <a class="{{ 'active' if ep == 'reports.mentor_songs' else '' }}" href="{{ url_for('reports.mentor_songs') }}">Join query</a>
+      <a class="{{ 'active' if ep.startswith('api.') else '' }}" href="{{ url_for('api.index') }}">API</a>
       <a class="ask {{ 'active' if ep == 'ask.ask_page' else '' }}" href="{{ url_for('ask.ask_page') }}">Ask</a>
       {% if not can_edit %}<a href="{{ url_for('tables.login') }}">Log in</a>{% endif %}
     </nav>
